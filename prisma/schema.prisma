@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+
+  savedQueries SavedQuery[]
+  dashboards   Dashboard[]
+}
+
+model Transaction {
+  id              Int      @id @default(autoincrement())
+  transactionId   String
+  date            DateTime
+  region          String
+  productCategory String
+  customerSegment String
+  unitsSold       Int
+  revenue         Float
+  cost            Float
+  discountApplied Float
+}
+
+model SavedQuery {
+  id        Int      @id @default(autoincrement())
+  name      String
+  config    Json
+  createdAt DateTime @default(now())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+
+  widgets Widget[]
+}
+
+model Dashboard {
+  id           Int      @id @default(autoincrement())
+  name         String
+  layoutConfig Json
+  createdAt    DateTime @default(now())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+
+  widgets Widget[]
+}
+
+model Widget {
+  id        Int      @id @default(autoincrement())
+  type      String
+  config    Json
+  createdAt DateTime @default(now())
+
+  dashboardId Int
+  dashboard   Dashboard @relation(fields: [dashboardId], references: [id])
+
+  queryId Int
+  query   SavedQuery @relation(fields: [queryId], references: [id])
+}
